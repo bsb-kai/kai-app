@@ -296,13 +296,15 @@ final class AppZustand: ObservableObject {
             seite.zaehlerGeaendert = { [weak self] in self?.zaehlerPruefen() }
         }
         // Start der App (AppStart.vue): Kachel → Reiter des Bereichs bzw. im Reiter „Start“ öffnen; Glocke → Mehr → Benachrichtigungen;
-        // Kürzel → Mehr
+        // Kürzel → Menü in KAI (Peter 2026-12-04): „Mein Konto“ → Konto, „Abmelden“ → abmelden wie unter Einstellungen (alle Seiten);
+        // ohne Ziel (ältere KAI-Fassung) → Mehr
         start.bereichGewaehlt = { [weak self] b in self?.kachelGewaehlt(b) }
         start.mehrGewaehlt = { [weak self] ziel in
             guard let self else { return }
             switch ziel {
             case "benachrichtigungen": self.zeige(.benachrichtigungen)
             case "konto": self.zeige(.konto)
+            case "abmelden": Task { await self.abmelden() }
             default: self.reiter = .mehr; self.mehrPfad = []
             }
         }

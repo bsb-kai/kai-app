@@ -23,7 +23,8 @@ gespiegelt; dort baut GitHub die App auf einem Mac (gleicher Weg wie die Fahrgas
   welche drei unten stehen und in welcher Reihenfolge (gemerkt auf dem iPhone, „Vorgabe wiederherstellen“); fällt ein Recht weg,
   verschwindet der Bereich auch aus der Wahl. Alle übrigen Bereiche stehen unter „Mehr“ (dazu Benachrichtigungen und Mein Konto
   aus KAI, Etikett drucken, Einstellungen). Ohne Anmeldung gibt es nur „Start“ (mit der KAI-Anmeldeseite) und „Mehr“.
-- **Start** zeigt die KAI-Startseite in App-Darstellung (KAI: `AppStart.vue`): Begrüßung, Glocke und Kürzel, ein Hinweis, wenn
+- **Start** zeigt die KAI-Startseite in App-Darstellung (KAI: `AppStart.vue`): Begrüßung, Glocke und Kürzel (Tipp → kleines Menü mit
+  Name, „Mein Konto“ und „Abmelden“; die App meldet dann ab wie unter Einstellungen, ältere App-Fassungen öffnen stattdessen „Mehr“), ein Hinweis, wenn
   etwas ansteht, und die eigenen Bereiche als Kacheln (zwei nebeneinander, Zahl oben rechts: Dienstanweisung „neu“, Asset Manager
   „offline“) — ein Tipp wechselt in den Bereich; „Informationen“ öffnet die Kacheln Zielanzeiger … Portale (alle gleich groß, zwei nebeneinander
   wie auf Start, unter Start und unter „Mehr“ gleich; die frühere Liste steht bei cbd2e0f2). Kein Schiff, keine
