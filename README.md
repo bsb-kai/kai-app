@@ -3,7 +3,7 @@
 App für Mitarbeiter der Bodensee-Schiffsbetriebe: **Asset Manager**, **Informationen** und **KI-Chat** aus KAI, dazu
 **Scannen** und **Etiketten drucken** direkt mit dem iPhone. Konzept und Klick-Dummy: „KAI-App für Mitarbeiter“ (20.11.2026).
 
-Quelle liegt im KAI-Repository unter `edge/kai-app/` und wird in das öffentliche GitHub-Repository `surfer2005/kai-app`
+Quelle liegt im KAI-Repository unter `edge/kai-app/` und wird in das öffentliche GitHub-Repository `bsb-kai/kai-app`
 gespiegelt; dort baut GitHub die App auf einem Mac (gleicher Weg wie die Fahrgast-Info-App).
 
 ## Was Fassung 1 kann
@@ -97,7 +97,7 @@ einbetten“). GitHub prüft den Druckcode gegen eine Attrappe der Schnittstelle
 ## Aufs eigene iPhone (kostenlos, über den Mac)
 
 1. **Xcode** aus dem Mac App Store installieren (kostenlos; beim ersten Start die iOS-Plattform mitladen).
-2. Bei GitHub im Repository `surfer2005/kai-app` → **Actions** → letzter grüner Lauf „iOS“ → unten den Anhang
+2. Bei GitHub im Repository `bsb-kai/kai-app` → **Actions** → letzter grüner Lauf „iOS“ → unten den Anhang
    **KAIBSB-Xcode** herunterladen und entpacken.
 3. **Brother-Baustein EINMAL auf den Mac legen:** den Ordner `BRLMPrinterKit.xcframework` (aus dem früheren Projekt,
    z. B. `Xcode/AssetManager/BRLMPrinterKit.xcframework`) nach **Dokumente → Brother** kopieren, also
