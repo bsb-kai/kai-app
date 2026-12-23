@@ -27,6 +27,7 @@ jobs:
       - name: Simulator und Prüfserver
         id: sim
         run: |
+          sudo systemsetup -settimezone Europe/Berlin >/dev/null 2>&1 || true
           U=$(python3 ios/werkzeuge/simulator-waehlen.py); echo "udid=$U" >> "$GITHUB_OUTPUT"
           xcrun simctl boot "$U" || true; xcrun simctl bootstatus "$U" -b
           mkdir -p ausgabe/bilder

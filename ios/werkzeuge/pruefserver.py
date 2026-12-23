@@ -1,6 +1,6 @@
 """Prüfserver für den Simulator: die drei Wege des Schiffshandys mit erfundenen Daten, dazu /steuer?netz=an|aus und /steuer?geloest=ja|nein.
    python3 pruefserver.py [Simulator-UDID]   → http://localhost:8765 · Code ABCD-2345"""
-import json, subprocess, sys, threading
+import json, subprocess, sys, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
@@ -9,11 +9,17 @@ SCHIFF = {"id": 1, "name": "MS-BEISPIEL", "reg": "KN 0000"}
 KORB = {"name": "M. Muster", "grund": "zur Aufnahmezeit laut Schiffstatus an Bord angemeldet"}
 lage = {"netz": True, "geloest": False, "refs": {}}
 
+schloss = threading.Lock()
+
 def leiste():
+    """Statuszeile des Simulators passend zur Lage, Uhr in 24 Stunden."""
     if not UDID: return
+    with schloss: leiste_setzen()
+
+def leiste_setzen():
     netz = ["--dataNetwork", "wifi", "--wifiMode", "active", "--wifiBars", "3", "--cellularMode", "active", "--cellularBars", "4"] if lage["netz"] \
         else ["--dataNetwork", "hide", "--wifiMode", "failed", "--wifiBars", "0", "--cellularMode", "failed", "--cellularBars", "0"]
-    subprocess.run(["xcrun", "simctl", "status_bar", UDID, "override", "--batteryState", "charged", "--batteryLevel", "100", *netz])
+    subprocess.run(["xcrun", "simctl", "status_bar", UDID, "override", "--time", time.strftime("%H:%M"), "--batteryState", "charged", "--batteryLevel", "100", *netz])
 
 class H(BaseHTTPRequestHandler):
     def log_message(self, f, *a): print("prüfserver", self.command, self.path, f % a, flush=True)
@@ -46,4 +52,8 @@ class H(BaseHTTPRequestHandler):
             return self.antwort(201, {"id": len(lage["refs"]), "korb": KORB["name"], "grund": KORB["grund"]})
         self.antwort(404, {"error": "unbekannt"})
 
+def uhr():
+    while UDID: leiste(); time.sleep(10)
+
+threading.Thread(target=uhr, daemon=True).start()
 ThreadingHTTPServer(("127.0.0.1", 8765), H).serve_forever()
