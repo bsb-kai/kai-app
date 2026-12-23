@@ -31,6 +31,9 @@ jobs:
         run: |
           sudo systemsetup -settimezone Europe/Berlin >/dev/null 2>&1 || true
           U=$(python3 ios/werkzeuge/simulator-waehlen.py); echo "udid=$U" >> "$GITHUB_OUTPUT"
+          # Region Deutschland (24-Stunden-Uhr), solange der Simulator noch aus ist
+          P="$HOME/Library/Developer/CoreSimulator/Devices/$U/data/Library/Preferences"; mkdir -p "$P"
+          defaults write "$P/.GlobalPreferences.plist" AppleLocale de_DE; defaults write "$P/.GlobalPreferences.plist" AppleLanguages -array de-DE
           xcrun simctl boot "$U" || true; xcrun simctl bootstatus "$U" -b
           mkdir -p ausgabe/bilder
           nohup python3 ios/werkzeuge/pruefserver.py "$U" > pruefserver.log 2>&1 &

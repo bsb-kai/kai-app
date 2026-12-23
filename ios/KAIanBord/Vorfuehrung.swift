@@ -42,8 +42,8 @@ enum Vorfuehrung {
         for i in 0..<9 { strich(CGPoint(x: 600 + CGFloat(i - 4) * 110, y: 1230), CGPoint(x: 600 + CGFloat(i - 4) * 210, y: 1600), 0x76552F, 5) }
         for (y, w) in [(960, 14), (1080, 14)] { strich(CGPoint(x: -20, y: CGFloat(y)), CGPoint(x: 1220, y: CGFloat(y) - 16), 0xC9D2D3, CGFloat(w)) }
         for (x, s) in [(130, 0), (450, 0), (770, 58), (1090, 0)] {
-            strich(CGPoint(x: x + s, y: 830), CGPoint(x: x, y: 1250), 0xE9EEEE, 30)
-            kasten(CGRect(x: x - 48, y: 1232, width: 96, height: 26), 0xAEB9BB, 8)
+            strich(CGPoint(x: x + s, y: 830), CGPoint(x: x, y: 1236), 0xE9EEEE, 30)
+            kasten(CGRect(x: x - 48, y: 1228, width: 96, height: 26), 0xAEB9BB, 8)
         }
         strich(CGPoint(x: -20, y: 830), CGPoint(x: 800, y: 822), 0xF4F7F7, 42)
         strich(CGPoint(x: 846, y: 858), CGPoint(x: 1220, y: 812), 0xF4F7F7, 42)

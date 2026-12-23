@@ -30,7 +30,7 @@ struct Wurzel: View {
         .overlay(alignment: .bottom) {
             if let m = z.meldung {
                 Text(m).font(.subheadline.weight(.medium)).padding(.horizontal, 18).padding(.vertical, 11)
-                    .foregroundStyle(Farbe.hintergrund).background(Farbe.text, in: Capsule()).padding(.bottom, 28).padding(.horizontal, 16)
+                    .foregroundStyle(Farbe.hintergrund).background(Farbe.text, in: Capsule()).padding(.bottom, 62).padding(.horizontal, 16)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
                     .task(id: m) { try? await Task.sleep(nanoseconds: 5_000_000_000); z.meldung = nil }
             }
@@ -61,7 +61,7 @@ struct Kopf: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             if let zurueck {
-                Button(action: zurueck) { Label("KAI an Bord", systemImage: "chevron.left").font(.body.weight(.medium)).frame(minHeight: 40) }.accessibilityIdentifier("zurueck")
+                Button(action: zurueck) { Label("KAI an Bord", systemImage: "chevron.left").font(.body.weight(.medium)).foregroundStyle(Farbe.primaer).frame(minHeight: 40) }.accessibilityIdentifier("zurueck")
             } else {
                 Text("KAI an Bord").font(.subheadline).foregroundStyle(Farbe.textLeise)
             }
@@ -164,7 +164,7 @@ struct FotoBlatt: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                HStack { StatusSchild(f: f); Spacer(); Button("Schließen") { zu() }.frame(minHeight: 44) }
+                HStack { StatusSchild(f: f); Spacer(); Button("Schließen") { zu() }.foregroundStyle(Farbe.primaer).frame(minHeight: 44) }
                 if let b = z.ablage.klein(f) { Image(uiImage: b).resizable().scaledToFit().frame(maxWidth: .infinity, maxHeight: 420).clipShape(RoundedRectangle(cornerRadius: 10)) }
                 Text(f.notiz.isEmpty ? "ohne Notiz" : f.notiz).font(.title3.weight(.semibold))
                 zeile("Aufgenommen", Zeit.kurz(f.aufgenommen))
@@ -266,7 +266,7 @@ struct NotizAnsicht: View {
                     HStack {
                         Text("Notiz (freiwillig)").font(.subheadline).foregroundStyle(Farbe.textLeise)
                         Spacer()
-                        if tippt { Button("Fertig") { tippt = false }.font(.body.weight(.semibold)).accessibilityIdentifier("notizfertig") }
+                        if tippt { Button("Fertig") { tippt = false }.font(.body.weight(.semibold)).foregroundStyle(Farbe.primaer).accessibilityIdentifier("notizfertig") }
                     }
                     .frame(minHeight: 30)
                     TextField("Was ist zu sehen?", text: $notiz, axis: .vertical).lineLimit(3...6).focused($tippt).padding(12)
@@ -351,9 +351,9 @@ struct KoppelAnsicht: View {
                 }
                 Text("Das Büro erzeugt in KAI einen Code für das Schiff. Er gilt 30 Minuten und nur einmal. Danach braucht das Handy keine Anmeldung.").foregroundStyle(Farbe.textLeise)
                 eingabe("Adresse von KAI", "https://kai.beispiel.de", $adresse, 1).keyboardType(.URL).textInputAutocapitalization(.never).textContentType(.URL).submitLabel(.next).onSubmit { feld = 2 }
-                eingabe("Kopplungscode", "XXXX-XXXX", $code, 2).textInputAutocapitalization(.characters).font(.title2.monospaced().weight(.medium)).submitLabel(.go).onSubmit { Task { await koppeln() } }
+                eingabe("Kopplungscode", "XXXX-XXXX", $code, 2).textInputAutocapitalization(.characters).font(.title2.monospaced().weight(.medium)).submitLabel(.done).onSubmit { Task { await koppeln() } }
                     // Erst den vollständigen Code in Form bringen: ein Umschreiben mitten im Tippen verschluckt Zeichen
-                    .onChange(of: code) { _, n in let s = Dienst.code(n); if s.count == 9, s != n { code = s } }
+                    .onChange(of: code) { _, n in fehler = nil; let s = Dienst.code(n); if s.count == 9, s != n { code = s } }
                 if let fehler { Hinweis(symbol: "exclamationmark.triangle", text: fehler, rot: true).accessibilityIdentifier("koppelfehler") }
                 Button { Task { await koppeln() } } label: { if laeuft { ProgressView().tint(Farbe.aufPrimaer) } else { Text("Koppeln") } }
                     .buttonStyle(HauptKnopf()).disabled(laeuft || adresse.isEmpty || Dienst.code(code).count < 9).accessibilityIdentifier("koppeln")

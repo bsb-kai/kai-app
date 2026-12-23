@@ -46,11 +46,11 @@ final class AblaufTests: XCTestCase {
         schreiben(adresse, "https://kai.beispiel.de")
         let code = app.textFields["code"]
         schreiben(code, "abcd9999")
-        wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", "ABCD-9999"), object: code)], timeout: 15)
+        steht(code, "ABCD-9999")
         code.typeText("\n")
         da(text("Code ungültig oder abgelaufen")); foto("02-koppeln-falscher-code")
         schreiben(code, String(repeating: XCUIKeyboardKey.delete.rawValue, count: 9) + "abcd2345")
-        foto("03-koppeln-ausgefuellt")
+        steht(code, "ABCD-2345"); foto("03-koppeln-ausgefuellt")
         code.typeText("\n")
         da(app.buttons["foto"]); da(text("an Bord: M. Muster")); foto("04-start-leer")
 
@@ -95,6 +95,9 @@ final class AblaufTests: XCTestCase {
         steuer("geloest=nein")
     }
 
+    private func steht(_ feld: XCUIElement, _ t: String) {
+        wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", t), object: feld)], timeout: 30)
+    }
     private func notiz(_ t: String) {
         schreiben(app.descendants(matching: .any)["notiz"].firstMatch, t)
     }
