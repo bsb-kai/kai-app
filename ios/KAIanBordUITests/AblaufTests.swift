@@ -46,7 +46,7 @@ final class AblaufTests: XCTestCase {
         schreiben(adresse, "https://kai.beispiel.de")
         let code = app.textFields["code"]
         schreiben(code, "abcd9999")
-        XCTAssertEqual(code.value as? String, "ABCD-9999")
+        wait(for: [XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", "ABCD-9999"), object: code)], timeout: 15)
         code.typeText("\n")
         da(text("Code ungültig oder abgelaufen")); foto("02-koppeln-falscher-code")
         schreiben(code, String(repeating: XCUIKeyboardKey.delete.rawValue, count: 9) + "abcd2345")

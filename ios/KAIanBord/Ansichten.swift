@@ -352,10 +352,11 @@ struct KoppelAnsicht: View {
                 Text("Das Büro erzeugt in KAI einen Code für das Schiff. Er gilt 30 Minuten und nur einmal. Danach braucht das Handy keine Anmeldung.").foregroundStyle(Farbe.textLeise)
                 eingabe("Adresse von KAI", "https://kai.beispiel.de", $adresse, 1).keyboardType(.URL).textInputAutocapitalization(.never).textContentType(.URL).submitLabel(.next).onSubmit { feld = 2 }
                 eingabe("Kopplungscode", "XXXX-XXXX", $code, 2).textInputAutocapitalization(.characters).font(.title2.monospaced().weight(.medium)).submitLabel(.go).onSubmit { Task { await koppeln() } }
-                    .onChange(of: code) { _, n in let s = Dienst.code(n); if s != n { code = s } }
+                    // Erst den vollständigen Code in Form bringen: ein Umschreiben mitten im Tippen verschluckt Zeichen
+                    .onChange(of: code) { _, n in let s = Dienst.code(n); if s.count == 9, s != n { code = s } }
                 if let fehler { Hinweis(symbol: "exclamationmark.triangle", text: fehler, rot: true).accessibilityIdentifier("koppelfehler") }
                 Button { Task { await koppeln() } } label: { if laeuft { ProgressView().tint(Farbe.aufPrimaer) } else { Text("Koppeln") } }
-                    .buttonStyle(HauptKnopf()).disabled(laeuft || adresse.isEmpty || code.count < 9).accessibilityIdentifier("koppeln")
+                    .buttonStyle(HauptKnopf()).disabled(laeuft || adresse.isEmpty || Dienst.code(code).count < 9).accessibilityIdentifier("koppeln")
             }
             .padding(20)
         }
