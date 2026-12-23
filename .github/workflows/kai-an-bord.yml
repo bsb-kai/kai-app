@@ -5,8 +5,13 @@ on:
     branches: [kai-an-bord]
 jobs:
   bauen:
-    runs-on: macos-15
-    timeout-minutes: 45
+    # Zwei Sorten Mac: sind die einen bei GitHub ausgebucht, läuft der Bau auf den anderen
+    strategy:
+      fail-fast: false
+      matrix:
+        mac: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.mac }}
+    timeout-minutes: 60
     env:
       # Örtliche Signatur statt keiner: ohne sie gibt es im Simulator keinen Schlüsselbund
       BAU: -project ios/KAIanBord.xcodeproj -scheme KAIanBord -configuration Debug -derivedDataPath bau CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=YES
@@ -57,7 +62,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: kai-an-bord
+          name: kai-an-bord-${{ matrix.mac }}
           path: |
             ausgabe/
             *.log
