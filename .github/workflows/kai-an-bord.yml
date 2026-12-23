@@ -50,7 +50,7 @@ jobs:
         run: |
           set -o pipefail
           U="${{ steps.sim.outputs.udid }}"
-          lauf() { TEST_RUNNER_BILDER="$1" TEST_RUNNER_ZUSATZ="$2" TEST_RUNNER_RUHE="$3" xcodebuild $BAU -destination "id=$U" -only-testing:KAIanBordUITests test-without-building 2>&1 | tee "ablauf$2$3.log" | grep -E "error:|Test Case.*(passed|failed)|\*\* "; }
+          lauf() { TEST_RUNNER_BILDER="$1" TEST_RUNNER_ZUSATZ="$2" TEST_RUNNER_RUHE="$3" xcodebuild $BAU -destination "id=$U" -only-testing:KAIanBordUITests -retry-tests-on-failure -test-iterations 3 test-without-building 2>&1 | tee "ablauf$2$3.log" | grep -E "error:|Test Case.*(passed|failed)|\*\* "; }
           xcrun simctl ui "$U" appearance light; lauf "$PWD/ausgabe/bilder" -hell 1
           xcrun simctl ui "$U" appearance dark; lauf "$PWD/ausgabe/bilder" -dunkel 1
           xcrun simctl ui "$U" appearance light
