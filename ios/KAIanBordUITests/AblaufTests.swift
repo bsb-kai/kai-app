@@ -47,14 +47,14 @@ final class AblaufTests: XCTestCase {
         app.buttons["ausloesen"].tap()
         da(app.buttons["senden"]); foto("06-foto-senden")
         notiz("Reling am Oberdeck locker"); foto("07-notiz")
-        app.buttons["Fertig"].firstMatch.tap(); foto("08-notiz-fertig")
+        app.buttons["notizfertig"].tap(); foto("08-notiz-fertig")
         app.buttons["senden"].tap()
         da(app.staticTexts["Gesendet"]); foto("09-gesendet")
 
         // Ohne Netz: zwei Fotos warten, auch nach einem Neustart der App
         try await steuer("netz=aus")
         app.buttons["noch"].tap(); da(app.buttons["ausloesen"]); app.buttons["ausloesen"].tap()
-        da(app.buttons["senden"]); notiz("Salontür schließt nicht"); app.buttons["Fertig"].firstMatch.tap()
+        da(app.buttons["senden"]); notiz("Salontür schließt nicht"); app.buttons["notizfertig"].tap()
         app.buttons["senden"].tap()
         da(app.staticTexts["Gespeichert"]); foto("10-gespeichert-ohne-netz")
         app.buttons["noch"].tap(); da(app.buttons["ausloesen"]); app.buttons["ausloesen"].tap()

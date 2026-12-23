@@ -263,7 +263,12 @@ struct NotizAnsicht: View {
                 Color.clear.aspectRatio(4 / 3, contentMode: .fit).overlay(Image(uiImage: bild).resizable().scaledToFill()).clipShape(RoundedRectangle(cornerRadius: 14))
                 Text("Aufgenommen \(Zeit.voll(aufgenommen))").font(.subheadline).foregroundStyle(Farbe.textLeise)
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("Notiz (freiwillig)").font(.subheadline).foregroundStyle(Farbe.textLeise)
+                    HStack {
+                        Text("Notiz (freiwillig)").font(.subheadline).foregroundStyle(Farbe.textLeise)
+                        Spacer()
+                        if tippt { Button("Fertig") { tippt = false }.font(.body.weight(.semibold)).accessibilityIdentifier("notizfertig") }
+                    }
+                    .frame(minHeight: 30)
                     TextField("Was ist zu sehen?", text: $notiz, axis: .vertical).lineLimit(3...6).focused($tippt).padding(12)
                         .background(Farbe.flaeche, in: RoundedRectangle(cornerRadius: 8)).overlay(RoundedRectangle(cornerRadius: 8).stroke(tippt ? Farbe.primaer : Farbe.randStark))
                         .accessibilityIdentifier("notiz")
@@ -279,7 +284,6 @@ struct NotizAnsicht: View {
             .padding(16)
         }
         .scrollDismissesKeyboard(.interactively)
-        .toolbar { ToolbarItemGroup(placement: .keyboard) { Spacer(); Button("Fertig") { tippt = false } } }
         .confirmationDialog("Das Foto ist noch nicht gesendet.", isPresented: $verwerfen, titleVisibility: .visible) {
             Button("Foto verwerfen", role: .destructive, action: zurueck)
             Button("Weiter bearbeiten", role: .cancel) {}
