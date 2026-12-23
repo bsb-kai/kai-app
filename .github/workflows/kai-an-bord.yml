@@ -1,0 +1,64 @@
+# KAI an Bord bauen, prüfen, im Simulator fotografieren und filmen — ohne Apple-Konto (Simulator, nur örtlich signiert).
+name: KAI an Bord
+on:
+  push:
+    branches: [kai-an-bord]
+jobs:
+  bauen:
+    runs-on: macos-15
+    timeout-minutes: 45
+    env:
+      # Örtliche Signatur statt keiner: ohne sie gibt es im Simulator keinen Schlüsselbund
+      BAU: -project ios/KAIanBord.xcodeproj -scheme KAIanBord -configuration Debug -derivedDataPath bau CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=YES
+    steps:
+      - uses: actions/checkout@v4
+      - name: Xcode und Projekt
+        run: |
+          X=$(ls -d /Applications/Xcode_16*.app 2>/dev/null | sort -V | tail -1)
+          if [ -n "$X" ]; then sudo xcode-select -s "$X"; fi
+          xcodebuild -version
+          brew install xcodegen
+          cd ios && xcodegen generate
+      - name: Simulator und Prüfserver
+        id: sim
+        run: |
+          U=$(python3 ios/werkzeuge/simulator-waehlen.py); echo "udid=$U" >> "$GITHUB_OUTPUT"
+          xcrun simctl boot "$U" || true; xcrun simctl bootstatus "$U" -b
+          mkdir -p ausgabe/bilder
+          nohup python3 ios/werkzeuge/pruefserver.py "$U" > pruefserver.log 2>&1 &
+          sleep 3; curl -sf "http://localhost:8765/steuer?netz=an"
+      - name: Bauen
+        run: |
+          set -o pipefail
+          xcodebuild $BAU -destination "id=${{ steps.sim.outputs.udid }}" build-for-testing 2>&1 | tee bau.log | grep -E "error:|warning: .*KAIanBord|\*\* " 
+      - name: Prüfungen der Logik
+        run: |
+          set -o pipefail
+          xcodebuild $BAU -destination "id=${{ steps.sim.outputs.udid }}" -only-testing:KAIanBordTests test-without-building 2>&1 | tee logik.log | grep -E "error:|Test Case.*(passed|failed)|Executed|\*\* "
+      - name: Ablauf hell, dunkel und als Film
+        run: |
+          set -o pipefail
+          U="${{ steps.sim.outputs.udid }}"
+          lauf() { TEST_RUNNER_BILDER="$1" TEST_RUNNER_ZUSATZ="$2" TEST_RUNNER_RUHE="$3" xcodebuild $BAU -destination "id=$U" -only-testing:KAIanBordUITests test-without-building 2>&1 | tee "ablauf$2$3.log" | grep -E "error:|Test Case.*(passed|failed)|\*\* "; }
+          xcrun simctl ui "$U" appearance light; lauf "$PWD/ausgabe/bilder" -hell 1
+          xcrun simctl ui "$U" appearance dark; lauf "$PWD/ausgabe/bilder" -dunkel 1
+          xcrun simctl ui "$U" appearance light
+          xcrun simctl io "$U" recordVideo --codec h264 --force ausgabe/ablauf.mp4 & F=$!
+          sleep 2
+          lauf "" "" 2.5 || E=1
+          kill -INT $F; wait $F || true
+          exit ${E:-0}
+      - name: Simulator-App packen
+        run: ditto -c -k --keepParent bau/Build/Products/Debug-iphonesimulator/KAIanBord.app ausgabe/KAIanBord-Simulator.app.zip
+      - name: Xcode-Projekt packen
+        run: |
+          mkdir KAIanBord-Xcode && cp -R ios README.md KAIanBord-Xcode/
+          ditto -c -k --keepParent KAIanBord-Xcode ausgabe/KAIanBord-Xcode.zip
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kai-an-bord
+          path: |
+            ausgabe/
+            *.log
+          if-no-files-found: warn

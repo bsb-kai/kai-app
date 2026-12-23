@@ -1,0 +1,7 @@
+ios/*.xcodeproj/
+ios/KAIanBord/Info.plist
+bau/
+ausgabe/
+*.log
+.DS_Store
+xcuserdata/
