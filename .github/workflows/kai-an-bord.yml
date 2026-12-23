@@ -31,7 +31,7 @@ jobs:
           xcrun simctl boot "$U" || true; xcrun simctl bootstatus "$U" -b
           mkdir -p ausgabe/bilder
           nohup python3 ios/werkzeuge/pruefserver.py "$U" > pruefserver.log 2>&1 &
-          sleep 3; curl -sf "http://localhost:8765/steuer?netz=an"
+          curl -sf --retry 30 --retry-delay 2 --retry-connrefused "http://localhost:8765/steuer?netz=an"
       - name: Bauen
         run: |
           set -o pipefail

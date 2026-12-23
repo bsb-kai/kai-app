@@ -1,6 +1,6 @@
 """Prüfserver für den Simulator: die drei Wege des Schiffshandys mit erfundenen Daten, dazu /steuer?netz=an|aus und /steuer?geloest=ja|nein.
    python3 pruefserver.py [Simulator-UDID]   → http://localhost:8765 · Code ABCD-2345"""
-import json, subprocess, sys
+import json, subprocess, sys, threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
@@ -24,7 +24,7 @@ class H(BaseHTTPRequestHandler):
     def do_GET(self):
         u = urlparse(self.path); q = parse_qs(u.query)
         if u.path == "/steuer":
-            if "netz" in q: lage["netz"] = q["netz"][0] == "an"; leiste()
+            if "netz" in q: lage["netz"] = q["netz"][0] == "an"; threading.Thread(target=leiste).start()
             if "geloest" in q: lage["geloest"] = q["geloest"][0] == "ja"
             return self.antwort(200, {"ok": True, "fotos": len(lage["refs"])})
         self.weg(u.path, None)
@@ -46,5 +46,4 @@ class H(BaseHTTPRequestHandler):
             return self.antwort(201, {"id": len(lage["refs"]), "korb": KORB["name"], "grund": KORB["grund"]})
         self.antwort(404, {"error": "unbekannt"})
 
-leiste()
 ThreadingHTTPServer(("127.0.0.1", 8765), H).serve_forever()
